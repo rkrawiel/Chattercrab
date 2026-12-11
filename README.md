@@ -48,8 +48,9 @@ They contain no server address or password; enter your own on the connect screen
   sudo pacman -S --needed alsa-lib libpipewire libx11 libxcb libxcursor libxi libxrandr libxkbcommon libxkbcommon-x11 mesa libglvnd
   ```
 
-`.github/workflows/build.yml` builds both on every push to `main` (files under the run's
-Artifacts, GitHub login required). Pushing a tag such as `v0.1.0` also publishes a release.
+`.github/workflows/build.yml` tests and builds both on every pull request and push to
+`main` (files under the run's Artifacts, GitHub login required). Pushing a tag such as
+`v0.1.0` also publishes a release.
 
 ## Quick start (local, no TLS, no TURN)
 

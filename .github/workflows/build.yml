@@ -1,4 +1,4 @@
-# Builds the desktop client for Windows x64 and Linux x64.
+# Tests the workspace, then builds the desktop client for Windows x64 and Linux x64.
 #
 # Every run keeps the archives as workflow artifacts. A tag such as v0.1.0 also publishes
 # them as a GitHub release. No repository secrets are used: the release job only needs the
@@ -21,6 +21,8 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # Debug info in the test build only costs time and disk space here.
+  CARGO_PROFILE_DEV_DEBUG: 0
 
 defaults:
   run:
@@ -52,6 +54,10 @@ jobs:
           rustup toolchain install
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      # Before the build, so a failing test means no artifact and no release.
+      - name: Test
+        run: cargo test --locked --workspace --target "$TARGET"
 
       - name: Build
         run: cargo build --locked --release -p chattercrab-client --bin chattercrab --target "$TARGET"
@@ -104,6 +110,10 @@ jobs:
         run: rustup toolchain install
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      # Before the build, so a failing test means no artifact and no release.
+      - name: Test
+        run: cargo test --locked --workspace --target "$TARGET"
 
       - name: Build
         run: cargo build --locked --release -p chattercrab-client --bin chattercrab --target "$TARGET"
