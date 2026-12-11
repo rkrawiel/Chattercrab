@@ -33,6 +33,24 @@ server environment and the client config, can gate signaling. No JavaScript, no 
 
 ![Emoji picker](docs/screenshots/emoji-picker.png)
 
+## Download
+
+Prebuilt clients are on the [Releases page](https://github.com/rkrawiel/Chattercrab/releases).
+They contain no server address or password; enter your own on the connect screen.
+
+- **Windows 10+ x64**: unpack `chattercrab-windows-x86_64.zip` and run `chattercrab.exe`.
+- **Linux x64** (Omarchy/Arch, Ubuntu 24.04+, or any distribution with glibc 2.39+): unpack
+  `chattercrab-linux-x86_64.tar.gz` and run `./chattercrab`. On Wayland desktops such as
+  Omarchy the window runs through XWayland, and sharing your own screen needs an X11
+  session. Runtime libraries on Arch/Omarchy:
+
+  ```sh
+  sudo pacman -S --needed alsa-lib libpipewire libx11 libxcb libxcursor libxi libxrandr libxkbcommon libxkbcommon-x11 mesa libglvnd
+  ```
+
+`.github/workflows/build.yml` builds both on every push to `main` (files under the run's
+Artifacts, GitHub login required). Pushing a tag such as `v0.1.0` also publishes a release.
+
 ## Quick start (local, no TLS, no TURN)
 
 ```sh
