@@ -39,6 +39,9 @@ impl std::fmt::Debug for Rest {
 /// Validates a user-entered server URL and returns `(base, secure)`.
 pub fn normalize_server_url(input: &str) -> anyhow::Result<(String, bool)> {
     let trimmed = input.trim();
+    if trimmed.is_empty() {
+        bail!("enter the server address");
+    }
     let with_scheme = if trimmed.contains("://") {
         trimmed.to_owned()
     } else {

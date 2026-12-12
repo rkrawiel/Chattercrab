@@ -33,7 +33,7 @@ pub enum ThemeChoice {
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
-    /// Signaling server base URL. New installs use `https://chattercrab.qcodefactory.com`.
+    /// Signaling server base URL. Empty on new installs; the user enters their own.
     pub server_url: String,
     /// HTTP Basic user sent when [`Self::password`] is non-empty.
     pub auth_user: String,
@@ -122,7 +122,7 @@ fn default_input_gain() -> f32 {
 impl Default for Config {
     fn default() -> Self {
         Self {
-            server_url: "https://chattercrab.qcodefactory.com".to_owned(),
+            server_url: String::new(),
             auth_user: String::new(),
             password: String::new(),
             display_name: String::new(),
@@ -358,6 +358,15 @@ mod tests {
         assert_eq!(step_ui_scale(1.75, 1), 1.75);
         assert_eq!(step_ui_scale(0.8, -1), 0.8);
         assert_eq!(step_ui_scale(1.12, 1), 1.25);
+    }
+
+    /// Release builds are public, so they must not point at anyone's server.
+    #[test]
+    fn defaults_contain_no_server_or_credentials() {
+        let config = Config::default();
+        assert_eq!(config.server_url, "");
+        assert_eq!(config.auth_user, "");
+        assert_eq!(config.password, "");
     }
 
     #[test]
