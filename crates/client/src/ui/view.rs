@@ -185,7 +185,7 @@ fn connect_view(app: &App, connecting: bool) -> Element<'_, Message> {
         column![
             labeled(
                 "Server",
-                input("https://chattercrab.qcodefactory.com", &config.server_url)
+                input("https://chat.example.com", &config.server_url)
                     .on_input(Message::ServerUrlChanged)
                     .on_submit(Message::Connect)
                     .into(),
