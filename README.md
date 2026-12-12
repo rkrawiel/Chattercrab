@@ -113,8 +113,9 @@ a usable GPU. Details: [crates/client/README.md](crates/client/README.md).
 
 ## Building
 
-Requirements on every platform: Rust stable (pinned by `rust-toolchain.toml`), a C/C++
-compiler and CMake (libopus and OpenH264 are compiled from source).
+Requirements on every platform: Rust stable (selected by `rust-toolchain.toml`), a C/C++
+compiler and CMake (libopus and OpenH264 are compiled from source), and NASM. Without NASM
+the build still works, but OpenH264 decodes screen shares about 50% slower.
 
 ```sh
 cargo build --release --workspace
@@ -124,10 +125,15 @@ cargo fmt --check
 cargo deny check
 ```
 
+GitHub Actions runs the tests and these checks on every pull request and push to `main`, and
+builds the clients listed under [Download](#download).
+
 - **Linux (Debian/Ubuntu)**: see the apt package list in
   [docs/DEPLOY.md section 12](docs/DEPLOY.md#12-building-on-linux-client-prerequisites).
 - **Windows**: Visual Studio Build Tools (C++ workload and Windows SDK). CMake can come
-  from `pip install --user cmake`.
+  from `pip install --user cmake`, NASM from `winget install NASM.NASM` (add
+  `%LOCALAPPDATA%\bin\NASM` to `PATH`). After installing NASM, run
+  `cargo clean -p openh264-sys2` once.
 - **Release artifacts**: `deploy/build-release.sh` cross-compiles the static musl server
   and the Linux and Windows clients into `dist/` with `cargo zigbuild` and writes
   `dist/SHA256SUMS`.

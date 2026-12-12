@@ -1,4 +1,4 @@
-# Tests the workspace, then builds the desktop client for Windows x64 and Linux x64.
+# Lints and tests the workspace, and builds the desktop client for Windows x64 and Linux x64.
 #
 # Every run keeps the archives as workflow artifacts. A tag such as v0.1.0 also publishes
 # them as a GitHub release. No repository secrets are used: the release job only needs the
@@ -97,7 +97,9 @@ jobs:
           persist-credentials: false
 
       # Same list as docs/DEPLOY.md section 12, without the cross-compilers.
-      - name: Install build dependencies
+      - &linux-deps
+        name: Install Linux build dependencies
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake pkg-config clang libclang-dev nasm \
@@ -130,6 +132,58 @@ jobs:
           path: dist/chattercrab-linux-x86_64.tar.gz
           archive: false
           if-no-files-found: error
+
+  # The lint jobs do not hold back a release: a new Rust version or a new security advisory
+  # can make them fail without any change in this repository.
+  clippy:
+    name: Clippy (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Both systems, because parts of the code are compiled on only one of them.
+        include:
+          - name: Windows
+            os: windows-2022
+          - name: Linux
+            os: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - *linux-deps
+
+      - name: Install Rust
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+  format-and-dependencies:
+    name: Format and dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        run: rustup toolchain install
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      # Licenses, security advisories, banned crates and sources; see deny.toml.
+      - name: Dependencies
+        if: ${{ !cancelled() }}
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          command: check
 
   # Omarchy is Arch Linux underneath: check that the Ubuntu-built binary loads there with
   # the packages listed in README.md.
